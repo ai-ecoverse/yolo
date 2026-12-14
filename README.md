@@ -109,7 +109,7 @@ Skip it for one run with `-wn` or `--no-install`, or everywhere with `export YOL
 
 ### Cleanup Mode
 
-`yolo --mop` (or `-m`) tidies the current repository. It finds processes running inside `.yolo/` and asks before killing them, then removes every `.yolo/` worktree, deletes the agent branches (`claude-N`, `codex-N`, …) and removes the empty `.yolo/` directory. Use it after interrupted sessions or whenever you want a fresh start. It has no dry-run, so commit or push anything you want to keep first.
+`yolo --mop` (or `-m`) tidies the current repository. It finds processes running inside `.yolo/` and asks before killing them, then removes every `.yolo/` worktree, deletes the agent branches (`claude-N`, `codex-N`, …) and removes the empty `.yolo/` directory. Use it after interrupted sessions or whenever you want a fresh start. It has no dry-run, and it force-deletes the agent branches even when they aren't merged. Push or merge any work you want to keep first.
 
 To find forgotten `.yolo/` worktrees across **every** repository on your machine, use [gh-reaper](https://github.com/ai-ecoverse/gh-reaper#readme). It sorts them by age and size and skips any with uncommitted or unpushed work.
 
