@@ -604,19 +604,24 @@ gemini_worktrees_enabled() {
 # version without the flag, or gemini without experimental.worktrees enabled.
 agent_native_worktree_ready() {
     local agent="$1"
+    local help_text
     case "$agent" in
         claude|grok|droid)
             return 0
             ;;
         qwen)
             # qwen's --worktree works out of the box; just confirm this build
-            # actually exposes the flag.
-            "$agent" --help 2>/dev/null | grep -q -- '--worktree'
+            # actually exposes the flag. Capture the help text first instead of
+            # piping it into grep -q: under pipefail an early grep exit can
+            # SIGPIPE the agent and fail the check (SC2337).
+            help_text="$("$agent" --help 2>/dev/null)" || return 1
+            grep -q -- '--worktree' <<< "$help_text"
             ;;
         gemini)
             # gemini exposes --worktree but only honours it when
             # experimental.worktrees is enabled in its settings.
-            "$agent" --help 2>/dev/null | grep -q -- '--worktree' || return 1
+            help_text="$("$agent" --help 2>/dev/null)" || return 1
+            grep -q -- '--worktree' <<< "$help_text" || return 1
             gemini_worktrees_enabled
             ;;
         *)
