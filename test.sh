@@ -174,14 +174,14 @@ EOF
         local output
         if output=$(PATH="/tmp:$PATH" YOLO_DEBUG=true run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" "$cmd" "test-arg" 2>&1); then
             if [[ -n "$expected_flag" ]]; then
-                if echo "$output" | grep -F -q -- "$expected_flag"; then
+                if grep -F -q -- "$expected_flag" <<< "$output"; then
                     print_pass "yolo $cmd includes $expected_flag"
                 else
                     print_fail "yolo $cmd should include $expected_flag (got: $output)"
                 fi
             else
                 # No extra flag expected; ensure command ran and preserved args
-                if echo "$output" | grep -q "test-arg"; then
+                if grep -q "test-arg" <<< "$output"; then
                     print_pass "yolo $cmd adds no extra flags and preserves args"
                 else
                     print_fail "yolo $cmd did not preserve args (got: $output)"
@@ -212,7 +212,7 @@ EOF
     # Run yolo qwen with a positional prompt
     local output
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" qwen "hello world" 2>&1); then
-        if echo "$output" | grep -F -q -- "-i" && echo "$output" | grep -F -q -- "hello world"; then
+        if grep -F -q -- "-i" <<< "$output" && grep -F -q -- "hello world" <<< "$output"; then
             print_pass "yolo qwen adds -i and passes prompt"
         else
             print_fail "yolo qwen should add -i and pass prompt (got: $output)"
@@ -247,7 +247,7 @@ EOF
     run_test
     local output
     output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" env TERM_PROGRAM= GHOSTTY_BIN_DIR= "$YOLO_CMD" aider "implement feature" 2>&1) || true
-    if echo "$output" | grep -F -q -- "aider with prompts requires Ghostty"; then
+    if grep -F -q -- "aider with prompts requires Ghostty" <<< "$output"; then
         print_pass "yolo aider with a prompt outside Ghostty errors clearly"
     else
         print_fail "yolo aider should require Ghostty for prompts (got: $output)"
@@ -256,7 +256,7 @@ EOF
     # Assertion 2: without a prompt, aider just gets --yes-always
     run_test
     output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" env TERM_PROGRAM= GHOSTTY_BIN_DIR= "$YOLO_CMD" aider 2>&1) || true
-    if echo "$output" | grep -F -q -- "ARGS: --yes-always"; then
+    if grep -F -q -- "ARGS: --yes-always" <<< "$output"; then
         print_pass "yolo aider (no prompt) launches aider --yes-always"
     else
         print_fail "yolo aider (no prompt) should add --yes-always (got: $output)"
@@ -276,7 +276,7 @@ EOF
     git commit -q -m "Initial commit"
 
     output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" env TERM_PROGRAM= GHOSTTY_BIN_DIR= "$YOLO_CMD" -w -nc aider 2>&1) || true
-    if echo "$output" | grep -F -q -- "ARGS: --yes-always" && [[ -d "$test_repo/.yolo" ]]; then
+    if grep -F -q -- "ARGS: --yes-always" <<< "$output" && [[ -d "$test_repo/.yolo" ]]; then
         print_pass "yolo -w aider creates a .yolo/ worktree and runs aider --yes-always"
     else
         print_fail "yolo -w aider should create a .yolo/ worktree and run aider (got: $output)"
@@ -310,7 +310,7 @@ EOF
     run_test
     local output
     output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" env TERM_PROGRAM= GHOSTTY_BIN_DIR= "$YOLO_CMD" kimi "hello world" 2>&1) || true
-    if echo "$output" | grep -F -q -- "kimi with prompts requires Ghostty"; then
+    if grep -F -q -- "kimi with prompts requires Ghostty" <<< "$output"; then
         print_pass "yolo kimi with a prompt outside Ghostty errors clearly"
     else
         print_fail "yolo kimi should require Ghostty for prompts (got: $output)"
@@ -319,7 +319,7 @@ EOF
     # Assertion 2: without a prompt, kimi just gets --yolo
     run_test
     output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" env TERM_PROGRAM= GHOSTTY_BIN_DIR= "$YOLO_CMD" kimi 2>&1) || true
-    if echo "$output" | grep -F -q -- "ARGS: --yolo"; then
+    if grep -F -q -- "ARGS: --yolo" <<< "$output"; then
         print_pass "yolo kimi (no prompt) launches kimi --yolo"
     else
         print_fail "yolo kimi (no prompt) should add --yolo (got: $output)"
@@ -344,7 +344,7 @@ EOF
 
     # Test detection when not in kimi (should return false)
     # Check for the actual detection output (second line) which won't appear in help text
-    if ! "$YOLO_CMD" --help 2>&1 | grep -q "YOLO is running inside Kimi CLI"; then
+    if ! grep -q "YOLO is running inside Kimi CLI" < <("$YOLO_CMD" --help 2>&1); then
         print_pass "No false positive Kimi CLI detection"
     else
         print_fail "False positive Kimi CLI detection"
@@ -464,9 +464,9 @@ EOF
     # Run yolo with multiple arguments (skip --yolo flag since command doesn't support it)
     local output
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" yolo_test_myecho "arg1" "arg with spaces" "arg3" 2>&1); then
-        if echo "$output" | grep -q "ARG: arg1" && \
-           echo "$output" | grep -q "ARG: arg with spaces" && \
-           echo "$output" | grep -q "ARG: arg3"; then
+        if grep -q "ARG: arg1" <<< "$output" && \
+           grep -q "ARG: arg with spaces" <<< "$output" && \
+           grep -q "ARG: arg3" <<< "$output"; then
             print_pass "Command arguments preserved correctly"
         else
             print_fail "Command arguments not preserved (got: $output)"
@@ -509,7 +509,7 @@ EOF
     run_test
     local output
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -w claude "fix the bug" 2>&1); then
-        if echo "$output" | grep -F -q -- "--worktree"; then
+        if grep -F -q -- "--worktree" <<< "$output"; then
             print_pass "yolo -w claude passes through --worktree flag"
         else
             print_fail "yolo -w claude should pass --worktree (got: $output)"
@@ -520,7 +520,7 @@ EOF
 
     # Assertion 2: -- separator precedes the prompt so commander does not eat it
     run_test
-    if echo "$output" | grep -F -q -- "--worktree -- fix the bug"; then
+    if grep -F -q -- "--worktree -- fix the bug" <<< "$output"; then
         print_pass "yolo -w claude inserts -- before prompt to preserve it"
     else
         print_fail "yolo -w claude should insert -- before prompt (got: $output)"
@@ -547,7 +547,7 @@ EOF
     # Assertion 5: yolo claude (without -w) does NOT pass --worktree
     run_test
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" claude "hello" 2>&1); then
-        if ! echo "$output" | grep -F -q -- "--worktree"; then
+        if ! grep -F -q -- "--worktree" <<< "$output"; then
             print_pass "yolo claude (no -w) does not pass --worktree"
         else
             print_fail "yolo claude should not pass --worktree without -w (got: $output)"
@@ -592,7 +592,7 @@ EOF
     run_test
     local output
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -w droid "fix the bug" 2>&1); then
-        if echo "$output" | grep -E -q -- "(^| )-w( |$)"; then
+        if grep -E -q -- "(^| )-w( |$)" <<< "$output"; then
             print_pass "yolo -w droid passes through -w flag"
         else
             print_fail "yolo -w droid should pass -w (got: $output)"
@@ -603,7 +603,7 @@ EOF
 
     # Assertion 2: -- separator precedes the prompt so commander does not eat it
     run_test
-    if echo "$output" | grep -F -q -- "-w -- fix the bug"; then
+    if grep -F -q -- "-w -- fix the bug" <<< "$output"; then
         print_pass "yolo -w droid inserts -- before prompt to preserve it"
     else
         print_fail "yolo -w droid should insert -- before prompt (got: $output)"
@@ -630,7 +630,7 @@ EOF
     # Assertion 5: yolo droid (without -w) does NOT pass -w
     run_test
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" droid "hello" 2>&1); then
-        if ! echo "$output" | grep -E -q -- "(^|Args: .*) -w( |$)"; then
+        if ! grep -E -q -- "(^|Args: .*) -w( |$)" <<< "$output"; then
             print_pass "yolo droid (no -w) does not pass -w"
         else
             print_fail "yolo droid should not pass -w without -w flag (got: $output)"
@@ -694,7 +694,7 @@ EOF
     run_test
     local output
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -w "$agent" "fix the bug" 2>&1); then
-        if echo "$output" | grep -F -q -- "--worktree"; then
+        if grep -F -q -- "--worktree" <<< "$output"; then
             print_pass "yolo -w $agent passes through --worktree flag"
         else
             print_fail "yolo -w $agent should pass --worktree (got: $output)"
@@ -706,7 +706,7 @@ EOF
     # Assertion 2: --worktree is appended after the -i prompt (bare, last) so the
     # tool auto-generates the worktree name instead of eating the prompt
     run_test
-    if echo "$output" | grep -F -q -- "-i fix the bug --worktree"; then
+    if grep -F -q -- "-i fix the bug --worktree" <<< "$output"; then
         print_pass "yolo -w $agent appends --worktree after the -i prompt"
     else
         print_fail "yolo -w $agent should append --worktree after -i prompt (got: $output)"
@@ -733,7 +733,7 @@ EOF
     # Assertion 5: yolo <agent> (without -w) does NOT pass --worktree
     run_test
     if output=$(PATH="/tmp:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" "$agent" "hello" 2>&1); then
-        if ! echo "$output" | grep -F -q -- "--worktree"; then
+        if ! grep -F -q -- "--worktree" <<< "$output"; then
             print_pass "yolo $agent (no -w) does not pass --worktree"
         else
             print_fail "yolo $agent should not pass --worktree without -w (got: $output)"
@@ -799,7 +799,7 @@ EOF
 
     # Assertion 1: yolo announces the fallback
     run_test
-    if echo "$output" | grep -F -q -- "falling back to a yolo-managed worktree"; then
+    if grep -F -q -- "falling back to a yolo-managed worktree" <<< "$output"; then
         print_pass "yolo -w gemini falls back when experimental.worktrees is disabled"
     else
         print_fail "yolo -w gemini should fall back when experimental disabled (got: $output)"
@@ -817,7 +817,7 @@ EOF
     # (Scope the check to the dummy's "Args:" line so the fallback info message,
     # which mentions "--worktree", doesn't trigger a false positive.)
     run_test
-    if ! echo "$output" | grep -E -q -- "Args:.*--worktree"; then
+    if ! grep -E -q -- "Args:.*--worktree" <<< "$output"; then
         print_pass "yolo -w gemini (disabled) does not pass --worktree to gemini"
     else
         print_fail "yolo -w gemini (disabled) should not pass --worktree (got: $output)"
@@ -869,7 +869,7 @@ EOF
     run_test
     local out
     out=$(PATH="$bin:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -w claude "go" 2>&1 || true)
-    if echo "$out" | grep -F -q "will auto-install"; then
+    if grep -F -q "will auto-install" <<< "$out"; then
         print_pass "yolo -w claude announces background dependency install"
     else
         print_fail "yolo -w claude should announce auto-install (got: $out)"
@@ -878,7 +878,7 @@ EOF
     # Assertion 2: -wn claude still delegates (--worktree) but skips auto-install
     run_test
     out=$(PATH="$bin:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -wn claude "go" 2>&1 || true)
-    if echo "$out" | grep -F -q -- "--worktree" && ! echo "$out" | grep -F -q "will auto-install"; then
+    if grep -F -q -- "--worktree" <<< "$out" && ! grep -F -q "will auto-install" <<< "$out"; then
         print_pass "yolo -wn claude delegates worktree but skips auto-install"
     else
         print_fail "yolo -wn claude should pass --worktree and skip auto-install (got: $out)"
@@ -887,7 +887,7 @@ EOF
     # Assertion 3: --no-install is accepted and suppresses the note
     run_test
     out=$(PATH="$bin:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" --no-install -w claude "go" 2>&1 || true)
-    if ! echo "$out" | grep -F -q "unknown option" && ! echo "$out" | grep -F -q "will auto-install"; then
+    if ! grep -F -q "unknown option" <<< "$out" && ! grep -F -q "will auto-install" <<< "$out"; then
         print_pass "yolo --no-install -w claude is accepted and skips auto-install"
     else
         print_fail "yolo --no-install should be accepted and skip auto-install (got: $out)"
@@ -941,7 +941,7 @@ EOF
     git commit -q -m "init"
     PATH="$bin:$PATH" run_with_timeout "$YOLO_TEST_TIMEOUT" "$YOLO_CMD" -n -w faketool "go" >/dev/null 2>&1 || true
     sleep 1
-    if ! find "$dr_repo/.yolo" -name node_modules -type d 2>/dev/null | grep -q .; then
+    if ! grep -q . < <(find "$dr_repo/.yolo" -name node_modules -type d 2>/dev/null); then
         print_pass "yolo -n -w (dry-run) does not run the dependency install"
     else
         print_fail "yolo -n -w should not install deps in dry-run"
