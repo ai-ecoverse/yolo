@@ -109,7 +109,7 @@ Skip it for one run with `-wn` or `--no-install`, or everywhere with `export YOL
 
 ### Cleanup Mode
 
-`yolo --mop` (or `-m`) tidies the current repository. It finds processes running inside `.yolo/` and asks before killing them, then removes every `.yolo/` worktree, deletes the agent branches (`claude-N`, `codex-N`, …) and removes the empty `.yolo/` directory. Use it after interrupted sessions or whenever you want a fresh start.
+`yolo --mop` (or `-m`) tidies the current repository. It finds processes running inside `.yolo/` and asks before killing them, then removes every `.yolo/` worktree, deletes the agent branches (`claude-N`, `codex-N`, …) and removes the empty `.yolo/` directory. Use it after interrupted sessions or whenever you want a fresh start. It has no dry-run, so commit or push anything you want to keep first.
 
 To find forgotten `.yolo/` worktrees across **every** repository on your machine, use [gh-reaper](https://github.com/ai-ecoverse/gh-reaper#readme). It sorts them by age and size and skips any with uncommitted or unpushed work.
 
@@ -148,7 +148,7 @@ export YOLO_DEBUG=true                       # print debug output
 
 ### Dry-Run Mode
 
-`yolo --dry-run` (or `-n`) prints the exact command YOLO would run, then stops. It combines with every other mode, including `-w`.
+`yolo --dry-run` (or `-n`) prints the exact command YOLO would run, then stops. It works with single-agent, multi-agent, full YOLO and `-w` runs. It does **not** preview `--mop`: `yolo -n --mop` still cleans up for real.
 
 ### Kimi CLI Detection
 
